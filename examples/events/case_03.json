@@ -1,0 +1,27 @@
+{
+  "case_id": "case_03",
+  "title": "커밋 작성자 이메일 불일치 → 알림·보정 초안(ALERT_DRAFT)",
+  "profile": "examples/profiles/profile_strict.json",
+  "event": {
+    "id": "evt-2026-12-22-03",
+    "type": "commit_scan",
+    "received_at": "2026-12-22T18:24:00+09:00",
+    "channel": "repo_scanner",
+    "repo": "rp-ops-sample/game-server-demo",
+    "severity": "medium",
+    "area": "git_identity",
+    "keywords": ["git", "email", "이메일", "commit"],
+    "body": "새 커밋의 작성자 이메일이 계정의 GitHub 이메일과 다릅니다. 커밋이 아직 원격에 푸시되지 않았습니다.",
+    "commit": {
+      "sha": "a1b2c3d",
+      "message": "fix(garage): validate plate before insert",
+      "author_name": "Server Ops",
+      "author_email": "ops@example.local",
+      "pushed": false,
+      "branch": "main"
+    },
+    "hints": {
+      "file": "scripts/setup/setup_git_identity.sh"
+    }
+  }
+}

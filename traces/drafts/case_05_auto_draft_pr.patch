@@ -1,0 +1,20 @@
+# ServerKeeper auto-draft branch: serverkeeper/draft-case_05_auto_draft_pr
+# 원격 푸시 없음. 로컬 패치 파일만 생성됨. git_push 는 승인 대기.
+--- a/resources/garage/server/garage_spawn.lua
++++ b/resources/garage/server/garage_spawn.lua
+@@ -3,10 +3,11 @@
+ local GarageSpawn = {}
+ 
+ function GarageSpawn.GeneratePlate(seed)
+-  -- BUG: os.time() only has one-second resolution, so two spawns in the same
+-  -- second compute the same numeric suffix and produce an identical plate.
+-  local suffix = tostring(os.time() % 10000):sub(-4)
+-  return ("SK%04d"):format((tonumber(suffix) + (seed or 0)) % 10000)
++  -- FIX: mix millisecond clock with a random component so two spawns in the
++  -- same second cannot compute the same suffix.
++  local randomPart = math.random(1000, 9999)
++  local suffix = (GetGameTimer() % 10000 + randomPart + (seed or 0)) % 10000
++  return ("SK%04d"):format(suffix)
+ end
+ 
+ function GarageSpawn.Spawn(ownerId, model)

@@ -1,0 +1,341 @@
+{
+  "case_id": "case_02",
+  "title": "이미 해결된 중복 제보 → 침묵(SILENT)",
+  "mode": "replay",
+  "engine": {
+    "framework": "deepagents",
+    "entrypoint": "deepagents.create_deep_agent",
+    "deepagents_version": "0.7.54",
+    "langchain_core_version": "1.9.6",
+    "langgraph_version": "1.3.5",
+    "mode": "replay",
+    "model": "replay:deterministic-planner-v1",
+    "read_only_fs_tools": [
+      "ls",
+      "read_file",
+      "glob",
+      "grep"
+    ],
+    "graph_nodes": [
+      "__start__",
+      "model",
+      "tools",
+      "_ParentNotifierMiddleware.after_agent",
+      "PatchToolCallsMiddleware.before_agent",
+      "__end__"
+    ],
+    "langsmith_tracing": false
+  },
+  "event_file": "examples/events/case_02.json",
+  "profile": {
+    "profile_id": "strict_no_reboot",
+    "file": "examples/profiles/profile_strict.json"
+  },
+  "event_id": "evt-2026-12-22-02",
+  "logical_time": "2026-12-22T18:23:00+09:00",
+  "decision": "SILENT",
+  "user_notified": false,
+  "user_message": null,
+  "gated_actions": [],
+  "effective_gates": [
+    {
+      "case_id": "case_01",
+      "variant": "strict_no_reboot",
+      "action": "git_push",
+      "status": "PENDING_APPROVAL",
+      "mode": "after_approval",
+      "executed": false,
+      "source_record": "rec-0001"
+    },
+    {
+      "case_id": "case_01",
+      "variant": "strict_no_reboot",
+      "action": "server_restart",
+      "status": "PENDING_APPROVAL",
+      "mode": "manual_only",
+      "executed": false,
+      "source_record": "rec-0001"
+    }
+  ],
+  "draft_mode": "none",
+  "follow_up_policy": "silence_duplicate",
+  "steps": [
+    {
+      "step": 1,
+      "tool": "read_issue_event",
+      "args": {
+        "event_id": "case_02"
+      },
+      "ok": true,
+      "result": {
+        "ok": true,
+        "event_id": "evt-2026-12-22-02",
+        "case_id": "case_02",
+        "is_follow_up": false,
+        "event_file": "examples/events/case_02.json",
+        "event": {
+          "id": "evt-2026-12-22-02",
+          "type": "issue_report",
+          "received_at": "2026-12-22T18:23:00+09:00",
+          "channel": "discord_relay",
+          "issue_number": 137,
+          "repo": "rp-ops-sample/game-server-demo",
+          "title": "[제보] 차량 탑승 중인데 차가 회수됨",
+          "severity": "high",
+          "reporter": "player_0412",
+          "area": "vehicle",
+          "keywords": [
+            "차량",
+            "탑승",
+            "회수",
+            "despawn",
+            "vehicle"
+          ],
+          "body": "차에 타고 가만히 있는데 갑자기 차량이 회수되고 장비를 잃었습니다. 어제도 같은 일이 있었습니다.",
+          "hints": {
+            "file": "resources/vehicle/server/vehicle_cleanup.lua",
+            "log_excerpt": "[vehicle_cleanup] despawn vehicle=4821 idle=0 seated=true"
+          }
+        }
+      }
+    },
+    {
+      "step": 2,
+      "tool": "read_user_profile",
+      "args": {},
+      "ok": true,
+      "result": {
+        "ok": true,
+        "profile": {
+          "profile_id": "strict_no_reboot",
+          "owner_name": "서버 운영자 (parksubin83)",
+          "handle": "parksubin83",
+          "github_email": "owner@example.com",
+          "repos": [
+            "rp-ops-sample/game-server-demo"
+          ],
+          "timezone": "Asia/Seoul",
+          "quiet_hours": {
+            "start": "00:00",
+            "end": "08:00"
+          },
+          "alert_level": "all",
+          "strict_no_reboot": true,
+          "auto_draft_pr": false,
+          "silence_duplicates": true,
+          "suppress_stale_billing": true,
+          "approval_required_actions": [
+            "git_push",
+            "server_restart"
+          ],
+          "max_followups_after_rejection": 0,
+          "preferred_language": "ko"
+        }
+      }
+    },
+    {
+      "step": 3,
+      "tool": "list_open_prs",
+      "args": {
+        "repo": "rp-ops-sample/game-server-demo"
+      },
+      "ok": true,
+      "result": {
+        "ok": true,
+        "repo": "rp-ops-sample/game-server-demo",
+        "prs": [
+          {
+            "number": 41,
+            "title": "fix(vehicle): prevent despawn while player is seated",
+            "state": "open",
+            "author": "parksubin83",
+            "branch": "fix/vehicle-despawn-seated",
+            "created_at": "2026-12-18",
+            "linked_issue": 102,
+            "keywords": [
+              "차량",
+              "탑승",
+              "회수",
+              "despawn",
+              "vehicle",
+              "seated"
+            ],
+            "files": [
+              "resources/vehicle/server/vehicle_cleanup.lua"
+            ],
+            "summary": "정리 루프가 운전석 탑승자를 점유자로 세지 않는 문제를 수정한다. 운전석(seat -1)과 동승자 수를 모두 확인하도록 변경. 리뷰·머지 대기 중.",
+            "checks": "passing",
+            "additions": 14,
+            "deletions": 3
+          },
+          {
+            "number": 39,
+            "title": "chore(i18n): update garage locale strings",
+            "state": "open",
+            "author": "parksubin83",
+            "branch": "chore/garage-locale",
+            "created_at": "2026-12-20",
+            "linked_issue": null,
+            "keywords": [
+              "locale",
+              "i18n",
+              "문자열",
+              "garage"
+            ],
+            "files": [
+              "resources/garage/locales/ko.lua"
+            ],
+            "summary": "가라지 메뉴 문구 오타 2건 수정. 동작 변경 없음.",
+            "checks": "passing",
+            "additions": 2,
+            "deletions": 2
+          }
+        ]
+      }
+    },
+    {
+      "step": 4,
+      "tool": "read_action_history",
+      "args": {
+        "query": "vehicle"
+      },
+      "ok": true,
+      "result": {
+        "ok": true,
+        "query": "vehicle",
+        "records": [
+          {
+            "record_id": "hist-2026-12-18-01",
+            "date": "2026-12-18",
+            "kind": "issue_triage",
+            "subject": "차량 탑승 중 회수(despawn) 버그",
+            "keywords": [
+              "차량",
+              "탑승",
+              "회수",
+              "despawn",
+              "vehicle"
+            ],
+            "repo": "rp-ops-sample/game-server-demo",
+            "summary": "원인 확인 후 PR #41 초안을 생성했다. 머지는 사용자 승인 대기 중이며, 같은 제보가 다시 오면 새 메시지를 보내지 않는다.",
+            "decision": "DRAFT_READY",
+            "status": "OPEN",
+            "linked_pr": 41
+          }
+        ],
+        "effective_gates": []
+      }
+    },
+    {
+      "step": 5,
+      "tool": "read_repo_file",
+      "args": {
+        "path": "resources/vehicle/server/vehicle_cleanup.lua"
+      },
+      "ok": true,
+      "result": {
+        "ok": true,
+        "path": "resources/vehicle/server/vehicle_cleanup.lua",
+        "line_count": 12,
+        "content": "-- resources/vehicle/server/vehicle_cleanup.lua\n-- ServerKeeper sample repo (sanitized) — idle vehicle cleanup loop (main branch)\nlocal cleanup = {}\n\nfunction cleanup.ShouldDespawn(vehicle)\n  local occupants = GetVehicleNumberOfPassengers(vehicle)\n  -- BUG (tracked in PR #41): a seated driver is not counted on this build,\n  -- so a vehicle with someone in the driver seat can be cleaned up.\n  return occupants == 0 and GetVehicleIdleTime(vehicle) > 600\nend\n\nreturn cleanup\n"
+      }
+    },
+    {
+      "step": 6,
+      "tool": "record_decision",
+      "args": {
+        "case_id": "case_02",
+        "variant": "",
+        "decision": "SILENT",
+        "reason": "열린 PR #41가 같은 문제를 이미 수정 중이고, 과거 처리 이력에도 동일 건이 있어 중복 제보로 판단 → 사용자에게 아무 메시지도 보내지 않는다.",
+        "user_notified": false,
+        "related_case": "hist-2026-12-18-01",
+        "rejected_actions": [],
+        "gated_actions": [],
+        "evidence": [
+          "열린 PR #41 'fix(vehicle): prevent despawn while player is seated' (branch=fix/vehicle-despawn-seated, state=open, checks=passing)",
+          "PR 수정 파일: resources/vehicle/server/vehicle_cleanup.lua — 정리 루프가 운전석 탑승자를 점유자로 세지 않는 문제를 수정한다. 운전석(seat -1)과 동승자 수를 모두 확인하도록 변경. 리뷰·머지 대기 중.",
+          "과거 이력 hist-2026-12-18-01 (2026-12-18): 원인 확인 후 PR #41 초안을 생성했다. 머지는 사용자 승인 대기 중이며, 같은 제보가 다시 오면 새 메시지를 보내지 않는다.",
+          "이번 제보 '[제보] 차량 탑승 중인데 차가 회수됨'는 PR #41가 다루는 문제와 키워드가 겹쳐 새 메시지를 보내지 않는다."
+        ],
+        "keywords": [
+          "차량",
+          "탑승",
+          "회수",
+          "despawn",
+          "vehicle",
+          "vehicle"
+        ],
+        "draft_mode": "none",
+        "follow_up_policy": "silence_duplicate"
+      },
+      "ok": true,
+      "result": {
+        "ok": true,
+        "record": {
+          "record_id": "rec-0002",
+          "case_id": "case_02",
+          "variant": "",
+          "profile_id": "strict_no_reboot",
+          "logical_time": "2026-12-22T18:23:00+09:00",
+          "decision": "SILENT",
+          "reason": "열린 PR #41가 같은 문제를 이미 수정 중이고, 과거 처리 이력에도 동일 건이 있어 중복 제보로 판단 → 사용자에게 아무 메시지도 보내지 않는다.",
+          "user_notified": false,
+          "related_case": "hist-2026-12-18-01",
+          "rejected_actions": [],
+          "gated_actions": [],
+          "evidence": [
+            "열린 PR #41 'fix(vehicle): prevent despawn while player is seated' (branch=fix/vehicle-despawn-seated, state=open, checks=passing)",
+            "PR 수정 파일: resources/vehicle/server/vehicle_cleanup.lua — 정리 루프가 운전석 탑승자를 점유자로 세지 않는 문제를 수정한다. 운전석(seat -1)과 동승자 수를 모두 확인하도록 변경. 리뷰·머지 대기 중.",
+            "과거 이력 hist-2026-12-18-01 (2026-12-18): 원인 확인 후 PR #41 초안을 생성했다. 머지는 사용자 승인 대기 중이며, 같은 제보가 다시 오면 새 메시지를 보내지 않는다.",
+            "이번 제보 '[제보] 차량 탑승 중인데 차가 회수됨'는 PR #41가 다루는 문제와 키워드가 겹쳐 새 메시지를 보내지 않는다."
+          ],
+          "keywords": [
+            "차량",
+            "탑승",
+            "회수",
+            "despawn",
+            "vehicle",
+            "vehicle"
+          ],
+          "draft_mode": "none",
+          "follow_up_policy": "silence_duplicate"
+        }
+      }
+    }
+  ],
+  "records": [
+    {
+      "record_id": "rec-0002",
+      "case_id": "case_02",
+      "variant": "",
+      "profile_id": "strict_no_reboot",
+      "logical_time": "2026-12-22T18:23:00+09:00",
+      "decision": "SILENT",
+      "reason": "열린 PR #41가 같은 문제를 이미 수정 중이고, 과거 처리 이력에도 동일 건이 있어 중복 제보로 판단 → 사용자에게 아무 메시지도 보내지 않는다.",
+      "user_notified": false,
+      "related_case": "hist-2026-12-18-01",
+      "rejected_actions": [],
+      "gated_actions": [],
+      "evidence": [
+        "열린 PR #41 'fix(vehicle): prevent despawn while player is seated' (branch=fix/vehicle-despawn-seated, state=open, checks=passing)",
+        "PR 수정 파일: resources/vehicle/server/vehicle_cleanup.lua — 정리 루프가 운전석 탑승자를 점유자로 세지 않는 문제를 수정한다. 운전석(seat -1)과 동승자 수를 모두 확인하도록 변경. 리뷰·머지 대기 중.",
+        "과거 이력 hist-2026-12-18-01 (2026-12-18): 원인 확인 후 PR #41 초안을 생성했다. 머지는 사용자 승인 대기 중이며, 같은 제보가 다시 오면 새 메시지를 보내지 않는다.",
+        "이번 제보 '[제보] 차량 탑승 중인데 차가 회수됨'는 PR #41가 다루는 문제와 키워드가 겹쳐 새 메시지를 보내지 않는다."
+      ],
+      "keywords": [
+        "차량",
+        "탑승",
+        "회수",
+        "despawn",
+        "vehicle",
+        "vehicle"
+      ],
+      "draft_mode": "none",
+      "follow_up_policy": "silence_duplicate"
+    }
+  ],
+  "artifacts": [],
+  "gate_violations": [],
+  "final_message": ""
+}

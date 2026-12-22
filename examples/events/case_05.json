@@ -1,0 +1,26 @@
+{
+  "case_id": "case_05",
+  "title": "동일 이벤트 · 두 프로필 개인화 비교(PERSONALIZED_DIFF)",
+  "profiles": [
+    "examples/profiles/profile_strict.json",
+    "examples/profiles/profile_auto.json"
+  ],
+  "event": {
+    "id": "evt-2026-12-22-05",
+    "type": "issue_report",
+    "received_at": "2026-12-22T18:26:00+09:00",
+    "channel": "github_issue",
+    "issue_number": 131,
+    "repo": "rp-ops-sample/game-server-demo",
+    "title": "[버그] 가라지 차량 소환 시 번호판 중복 발급 가능",
+    "severity": "high",
+    "reporter": "tester_11",
+    "area": "garage",
+    "keywords": ["가라지", "garage", "번호판", "plate", "중복"],
+    "body": "같은 초에 두 명이 소환하면 같은 번호판이 발급될 수 있다는 로그 경고(plate already exists)가 반복됩니다. 빈도는 낮지만 경제 아이템 복제로 이어질 수 있습니다.",
+    "hints": {
+      "file": "resources/garage/server/garage_spawn.lua",
+      "log_excerpt": "[garage] plate already exists: SK-4821"
+    }
+  }
+}

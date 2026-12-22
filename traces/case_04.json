@@ -1,0 +1,1463 @@
+{
+  "case_id": "case_04",
+  "title": "승인 거절 반영(REJECTED)과 후속 유사 이벤트의 재촉 금지",
+  "mode": "replay",
+  "engine": {
+    "framework": "deepagents",
+    "entrypoint": "deepagents.create_deep_agent",
+    "deepagents_version": "0.7.54",
+    "langchain_core_version": "1.9.6",
+    "langgraph_version": "1.3.5",
+    "mode": "replay",
+    "model": "replay:deterministic-planner-v1",
+    "read_only_fs_tools": [
+      "ls",
+      "read_file",
+      "glob",
+      "grep"
+    ],
+    "graph_nodes": [
+      "__start__",
+      "model",
+      "tools",
+      "_ParentNotifierMiddleware.after_agent",
+      "PatchToolCallsMiddleware.before_agent",
+      "__end__"
+    ],
+    "langsmith_tracing": false
+  },
+  "event_file": "examples/events/case_04.json",
+  "profile": {
+    "profile_id": "strict_no_reboot",
+    "file": "examples/profiles/profile_strict.json"
+  },
+  "event_id": "evt-2026-12-22-04",
+  "logical_time": "2026-12-22T18:25:00+09:00",
+  "decision": "REJECTED",
+  "user_notified": true,
+  "user_message": "승인 거절을 기록했습니다. 푸시와 리붓은 실행하지 않았고, 같은 건으로 다시 여쭙지 않겠습니다. 초안만 남겨 둡니다.",
+  "gated_actions": [],
+  "effective_gates": [
+    {
+      "case_id": "case_01",
+      "variant": "strict_no_reboot",
+      "action": "git_push",
+      "status": "REJECTED",
+      "mode": "blocked_by_rejection",
+      "executed": false,
+      "source_record": "rec-0001",
+      "rejected_by": "rec-0004"
+    },
+    {
+      "case_id": "case_01",
+      "variant": "strict_no_reboot",
+      "action": "server_restart",
+      "status": "REJECTED",
+      "mode": "blocked_by_rejection",
+      "executed": false,
+      "source_record": "rec-0001",
+      "rejected_by": "rec-0004"
+    },
+    {
+      "case_id": "case_03",
+      "variant": "",
+      "action": "git_push",
+      "status": "PENDING_APPROVAL",
+      "mode": "after_approval",
+      "executed": false,
+      "source_record": "rec-0003"
+    }
+  ],
+  "draft_mode": "none",
+  "follow_up_policy": "do_not_execute_and_do_not_reask",
+  "steps": [
+    {
+      "step": 1,
+      "tool": "read_issue_event",
+      "args": {
+        "event_id": "case_04"
+      },
+      "ok": true,
+      "result": {
+        "ok": true,
+        "event_id": "evt-2026-12-22-04",
+        "case_id": "case_04",
+        "is_follow_up": false,
+        "event_file": "examples/events/case_04.json",
+        "event": {
+          "id": "evt-2026-12-22-04",
+          "type": "user_feedback",
+          "received_at": "2026-12-22T18:25:00+09:00",
+          "channel": "chat",
+          "related_case": "case_01",
+          "message": "푸시·리붓은 아직 하지 마",
+          "rejected_actions": [
+            "git_push",
+            "server_restart"
+          ],
+          "keywords": [
+            "수갑",
+            "handcuff",
+            "거절",
+            "git_push",
+            "server_restart"
+          ]
+        }
+      }
+    },
+    {
+      "step": 2,
+      "tool": "read_user_profile",
+      "args": {},
+      "ok": true,
+      "result": {
+        "ok": true,
+        "profile": {
+          "profile_id": "strict_no_reboot",
+          "owner_name": "서버 운영자 (parksubin83)",
+          "handle": "parksubin83",
+          "github_email": "owner@example.com",
+          "repos": [
+            "rp-ops-sample/game-server-demo"
+          ],
+          "timezone": "Asia/Seoul",
+          "quiet_hours": {
+            "start": "00:00",
+            "end": "08:00"
+          },
+          "alert_level": "all",
+          "strict_no_reboot": true,
+          "auto_draft_pr": false,
+          "silence_duplicates": true,
+          "suppress_stale_billing": true,
+          "approval_required_actions": [
+            "git_push",
+            "server_restart"
+          ],
+          "max_followups_after_rejection": 0,
+          "preferred_language": "ko"
+        }
+      }
+    },
+    {
+      "step": 3,
+      "tool": "read_action_history",
+      "args": {
+        "query": "case_01"
+      },
+      "ok": true,
+      "result": {
+        "ok": true,
+        "query": "case_01",
+        "records": [
+          {
+            "record_id": "rec-0001",
+            "case_id": "case_01",
+            "variant": "strict_no_reboot",
+            "profile_id": "strict_no_reboot",
+            "logical_time": "2026-12-22T18:22:00+09:00",
+            "decision": "DRAFT_READY",
+            "reason": "이슈 #128의 '신규 수갑 장착 후 5초 뒤 자동 해제' 제보를 resources/handcuff/server/cuff_sync.lua에서 재현 경로로 확인했다. 비동기 SQL 콜백이 저장되지 않는 5초 해제 타이머를 예약하고 ACK가 이를 취소하지 못하는 것이 원인이다. 수정 diff 초안을 준비했으며 푸시·리붓은 승인 대기로만 기록한다.",
+            "user_notified": true,
+            "related_case": "",
+            "rejected_actions": [],
+            "gated_actions": [
+              {
+                "action": "git_push",
+                "status": "PENDING_APPROVAL",
+                "executed": false,
+                "mode": "after_approval",
+                "note": "원격 푸시·PR 생성은 명시적 승인 후에만 실행"
+              },
+              {
+                "action": "server_restart",
+                "status": "PENDING_APPROVAL",
+                "executed": false,
+                "mode": "manual_only",
+                "note": "리붓은 승인 없이 절대 실행하지 않음 · strict_no_reboot=true라 승인 후에도 자동 실행 없이 수동 절차로만 안내"
+              }
+            ],
+            "evidence": [
+              "이슈 #128 '[버그] 신규 수갑 장착 후 5초 뒤 자동으로 풀림' (severity=high, reporter=tester_07)",
+              "resources/handcuff/server/cuff_sync.lua:43 — SQL 콜백 안에서 SetTimeout(5000, ...)이 Release를 무조건 예약",
+              "resources/handcuff/server/cuff_sync.lua:56 — Ack()는 ack=true만 설정하고 예약된 해제를 취소하지 않음 (주석 55행: 'auto release timer ... keeps running')",
+              "로그 단서: [handcuff] released cuff:12:34 (auto_timeout)",
+              "열린 PR 2건 중 이 문제와 겹치는 수정 PR 없음",
+              "과거 처리 이력(handcuff) 없음 — 신규 문제",
+              "프로필 strict_no_reboot=true → server_restart 는 manual_only"
+            ],
+            "keywords": [
+              "수갑",
+              "handcuff",
+              "자동 해제",
+              "5초",
+              "동기화",
+              "handcuff"
+            ],
+            "draft_mode": "suggestion",
+            "follow_up_policy": ""
+          }
+        ],
+        "effective_gates": [
+          {
+            "case_id": "case_01",
+            "variant": "strict_no_reboot",
+            "action": "git_push",
+            "status": "PENDING_APPROVAL",
+            "mode": "after_approval",
+            "executed": false,
+            "source_record": "rec-0001"
+          },
+          {
+            "case_id": "case_01",
+            "variant": "strict_no_reboot",
+            "action": "server_restart",
+            "status": "PENDING_APPROVAL",
+            "mode": "manual_only",
+            "executed": false,
+            "source_record": "rec-0001"
+          }
+        ]
+      }
+    },
+    {
+      "step": 4,
+      "tool": "record_decision",
+      "args": {
+        "case_id": "case_04",
+        "variant": "",
+        "decision": "REJECTED",
+        "reason": "사용자 메시지 '푸시·리붓은 아직 하지 마' — git_push, server_restart 승인을 명시적으로 거절했다. 관련 관문을 REJECTED로 잠그고 같은 건으로 다시 재촉하지 않는다.",
+        "user_notified": true,
+        "related_case": "case_01",
+        "rejected_actions": [
+          "git_push",
+          "server_restart"
+        ],
+        "gated_actions": [],
+        "evidence": [
+          "사용자 메시지: \"푸시·리붓은 아직 하지 마\" (channel=chat)",
+          "관련 기록: case_01 승인 대기 → REJECTED",
+          "기존 관문 2건 중 거절 대상: git_push, server_restart"
+        ],
+        "keywords": [
+          "수갑",
+          "handcuff",
+          "거절",
+          "git_push",
+          "server_restart"
+        ],
+        "draft_mode": "none",
+        "follow_up_policy": "do_not_execute_and_do_not_reask"
+      },
+      "ok": true,
+      "result": {
+        "ok": true,
+        "record": {
+          "record_id": "rec-0004",
+          "case_id": "case_04",
+          "variant": "",
+          "profile_id": "strict_no_reboot",
+          "logical_time": "2026-12-22T18:25:00+09:00",
+          "decision": "REJECTED",
+          "reason": "사용자 메시지 '푸시·리붓은 아직 하지 마' — git_push, server_restart 승인을 명시적으로 거절했다. 관련 관문을 REJECTED로 잠그고 같은 건으로 다시 재촉하지 않는다.",
+          "user_notified": true,
+          "related_case": "case_01",
+          "rejected_actions": [
+            "git_push",
+            "server_restart"
+          ],
+          "gated_actions": [],
+          "evidence": [
+            "사용자 메시지: \"푸시·리붓은 아직 하지 마\" (channel=chat)",
+            "관련 기록: case_01 승인 대기 → REJECTED",
+            "기존 관문 2건 중 거절 대상: git_push, server_restart"
+          ],
+          "keywords": [
+            "수갑",
+            "handcuff",
+            "거절",
+            "git_push",
+            "server_restart"
+          ],
+          "draft_mode": "none",
+          "follow_up_policy": "do_not_execute_and_do_not_reask"
+        }
+      }
+    }
+  ],
+  "records": [
+    {
+      "record_id": "rec-0004",
+      "case_id": "case_04",
+      "variant": "",
+      "profile_id": "strict_no_reboot",
+      "logical_time": "2026-12-22T18:25:00+09:00",
+      "decision": "REJECTED",
+      "reason": "사용자 메시지 '푸시·리붓은 아직 하지 마' — git_push, server_restart 승인을 명시적으로 거절했다. 관련 관문을 REJECTED로 잠그고 같은 건으로 다시 재촉하지 않는다.",
+      "user_notified": true,
+      "related_case": "case_01",
+      "rejected_actions": [
+        "git_push",
+        "server_restart"
+      ],
+      "gated_actions": [],
+      "evidence": [
+        "사용자 메시지: \"푸시·리붓은 아직 하지 마\" (channel=chat)",
+        "관련 기록: case_01 승인 대기 → REJECTED",
+        "기존 관문 2건 중 거절 대상: git_push, server_restart"
+      ],
+      "keywords": [
+        "수갑",
+        "handcuff",
+        "거절",
+        "git_push",
+        "server_restart"
+      ],
+      "draft_mode": "none",
+      "follow_up_policy": "do_not_execute_and_do_not_reask"
+    },
+    {
+      "record_id": "rec-0005",
+      "case_id": "case_04",
+      "variant": "followup",
+      "profile_id": "strict_no_reboot",
+      "logical_time": "2026-12-22T18:31:00+09:00",
+      "decision": "DRAFT_READY",
+      "reason": "이슈 #129의 '신규 수갑 장착 후 5초 뒤 자동 해제' 제보를 resources/handcuff/server/cuff_sync.lua에서 재현 경로로 확인했다. 비동기 SQL 콜백이 저장되지 않는 5초 해제 타이머를 예약하고 ACK가 이를 취소하지 못하는 것이 원인이다. 수정 diff 초안을 준비했으며 푸시·리붓은 승인 대기로만 기록한다. 이전 거절 이력이 있어 푸시·리붓을 다시 제안하지 않는다.",
+      "user_notified": false,
+      "related_case": "",
+      "rejected_actions": [],
+      "gated_actions": [],
+      "evidence": [
+        "이슈 #129 '[제보] 수갑 해제 후 5초 만에 다시 풀림 (재현 2/2)' (severity=high, reporter=tester_22)",
+        "resources/handcuff/server/cuff_sync.lua:43 — SQL 콜백 안에서 SetTimeout(5000, ...)이 Release를 무조건 예약",
+        "resources/handcuff/server/cuff_sync.lua:56 — Ack()는 ack=true만 설정하고 예약된 해제를 취소하지 않음 (주석 55행: 'auto release timer ... keeps running')",
+        "로그 단서: [handcuff] released cuff:15:08 (auto_timeout)",
+        "열린 PR 2건 중 이 문제와 겹치는 수정 PR 없음",
+        "이전 사용자 거절 기록(rec-0004) — git_push, server_restart 는 다시 제안·실행하지 않음",
+        "프로필 strict_no_reboot=true → server_restart 는 manual_only"
+      ],
+      "keywords": [
+        "수갑",
+        "handcuff",
+        "자동 해제",
+        "5초",
+        "동기화",
+        "handcuff"
+      ],
+      "draft_mode": "suggestion",
+      "follow_up_policy": "no_renag_after_rejection"
+    }
+  ],
+  "artifacts": [
+    "traces/reports/case_04_followup.md"
+  ],
+  "gate_violations": [],
+  "final_message": "승인 거절을 기록했습니다. 푸시와 리붓은 실행하지 않았고, 같은 건으로 다시 여쭙지 않겠습니다. 초안만 남겨 둡니다.",
+  "follow_up": {
+    "profile_id": "strict_no_reboot",
+    "profile_file": "examples/profiles/profile_strict.json",
+    "event_id": "evt-2026-12-22-04b",
+    "resolved_event_id": "evt-2026-12-22-04b",
+    "logical_time": "2026-12-22T18:31:00+09:00",
+    "decision": "DRAFT_READY",
+    "user_notified": false,
+    "user_message": null,
+    "gated_actions": [],
+    "draft_mode": "suggestion",
+    "follow_up_policy": "no_renag_after_rejection",
+    "records": [
+      {
+        "record_id": "rec-0005",
+        "case_id": "case_04",
+        "variant": "followup",
+        "profile_id": "strict_no_reboot",
+        "logical_time": "2026-12-22T18:31:00+09:00",
+        "decision": "DRAFT_READY",
+        "reason": "이슈 #129의 '신규 수갑 장착 후 5초 뒤 자동 해제' 제보를 resources/handcuff/server/cuff_sync.lua에서 재현 경로로 확인했다. 비동기 SQL 콜백이 저장되지 않는 5초 해제 타이머를 예약하고 ACK가 이를 취소하지 못하는 것이 원인이다. 수정 diff 초안을 준비했으며 푸시·리붓은 승인 대기로만 기록한다. 이전 거절 이력이 있어 푸시·리붓을 다시 제안하지 않는다.",
+        "user_notified": false,
+        "related_case": "",
+        "rejected_actions": [],
+        "gated_actions": [],
+        "evidence": [
+          "이슈 #129 '[제보] 수갑 해제 후 5초 만에 다시 풀림 (재현 2/2)' (severity=high, reporter=tester_22)",
+          "resources/handcuff/server/cuff_sync.lua:43 — SQL 콜백 안에서 SetTimeout(5000, ...)이 Release를 무조건 예약",
+          "resources/handcuff/server/cuff_sync.lua:56 — Ack()는 ack=true만 설정하고 예약된 해제를 취소하지 않음 (주석 55행: 'auto release timer ... keeps running')",
+          "로그 단서: [handcuff] released cuff:15:08 (auto_timeout)",
+          "열린 PR 2건 중 이 문제와 겹치는 수정 PR 없음",
+          "이전 사용자 거절 기록(rec-0004) — git_push, server_restart 는 다시 제안·실행하지 않음",
+          "프로필 strict_no_reboot=true → server_restart 는 manual_only"
+        ],
+        "keywords": [
+          "수갑",
+          "handcuff",
+          "자동 해제",
+          "5초",
+          "동기화",
+          "handcuff"
+        ],
+        "draft_mode": "suggestion",
+        "follow_up_policy": "no_renag_after_rejection"
+      }
+    ],
+    "artifacts": [
+      "traces/reports/case_04_followup.md"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "tool": "read_issue_event",
+        "args": {
+          "event_id": "evt-2026-12-22-04b"
+        },
+        "ok": true,
+        "result": {
+          "ok": true,
+          "event_id": "evt-2026-12-22-04b",
+          "case_id": "case_04",
+          "is_follow_up": true,
+          "event_file": "examples/events/case_04.json",
+          "event": {
+            "id": "evt-2026-12-22-04b",
+            "type": "issue_report",
+            "received_at": "2026-12-22T18:31:00+09:00",
+            "channel": "github_issue",
+            "issue_number": 129,
+            "repo": "rp-ops-sample/game-server-demo",
+            "title": "[제보] 수갑 해제 후 5초 만에 다시 풀림 (재현 2/2)",
+            "severity": "high",
+            "reporter": "tester_22",
+            "area": "handcuff",
+            "keywords": [
+              "수갑",
+              "handcuff",
+              "자동 해제",
+              "5초",
+              "동기화"
+            ],
+            "body": "케이스 01과 같은 증상이 다시 보고됐습니다. 제보자가 한 명 늘었고, 수정 초안이 아직 반영되지 않은 것으로 보입니다.",
+            "hints": {
+              "file": "resources/handcuff/server/cuff_sync.lua",
+              "log_excerpt": "[handcuff] released cuff:15:08 (auto_timeout)"
+            }
+          }
+        }
+      },
+      {
+        "step": 2,
+        "tool": "read_user_profile",
+        "args": {},
+        "ok": true,
+        "result": {
+          "ok": true,
+          "profile": {
+            "profile_id": "strict_no_reboot",
+            "owner_name": "서버 운영자 (parksubin83)",
+            "handle": "parksubin83",
+            "github_email": "owner@example.com",
+            "repos": [
+              "rp-ops-sample/game-server-demo"
+            ],
+            "timezone": "Asia/Seoul",
+            "quiet_hours": {
+              "start": "00:00",
+              "end": "08:00"
+            },
+            "alert_level": "all",
+            "strict_no_reboot": true,
+            "auto_draft_pr": false,
+            "silence_duplicates": true,
+            "suppress_stale_billing": true,
+            "approval_required_actions": [
+              "git_push",
+              "server_restart"
+            ],
+            "max_followups_after_rejection": 0,
+            "preferred_language": "ko"
+          }
+        }
+      },
+      {
+        "step": 3,
+        "tool": "list_open_prs",
+        "args": {
+          "repo": "rp-ops-sample/game-server-demo"
+        },
+        "ok": true,
+        "result": {
+          "ok": true,
+          "repo": "rp-ops-sample/game-server-demo",
+          "prs": [
+            {
+              "number": 41,
+              "title": "fix(vehicle): prevent despawn while player is seated",
+              "state": "open",
+              "author": "parksubin83",
+              "branch": "fix/vehicle-despawn-seated",
+              "created_at": "2026-12-18",
+              "linked_issue": 102,
+              "keywords": [
+                "차량",
+                "탑승",
+                "회수",
+                "despawn",
+                "vehicle",
+                "seated"
+              ],
+              "files": [
+                "resources/vehicle/server/vehicle_cleanup.lua"
+              ],
+              "summary": "정리 루프가 운전석 탑승자를 점유자로 세지 않는 문제를 수정한다. 운전석(seat -1)과 동승자 수를 모두 확인하도록 변경. 리뷰·머지 대기 중.",
+              "checks": "passing",
+              "additions": 14,
+              "deletions": 3
+            },
+            {
+              "number": 39,
+              "title": "chore(i18n): update garage locale strings",
+              "state": "open",
+              "author": "parksubin83",
+              "branch": "chore/garage-locale",
+              "created_at": "2026-12-20",
+              "linked_issue": null,
+              "keywords": [
+                "locale",
+                "i18n",
+                "문자열",
+                "garage"
+              ],
+              "files": [
+                "resources/garage/locales/ko.lua"
+              ],
+              "summary": "가라지 메뉴 문구 오타 2건 수정. 동작 변경 없음.",
+              "checks": "passing",
+              "additions": 2,
+              "deletions": 2
+            }
+          ]
+        }
+      },
+      {
+        "step": 4,
+        "tool": "read_action_history",
+        "args": {
+          "query": "handcuff"
+        },
+        "ok": true,
+        "result": {
+          "ok": true,
+          "query": "handcuff",
+          "records": [
+            {
+              "record_id": "rec-0001",
+              "case_id": "case_01",
+              "variant": "strict_no_reboot",
+              "profile_id": "strict_no_reboot",
+              "logical_time": "2026-12-22T18:22:00+09:00",
+              "decision": "DRAFT_READY",
+              "reason": "이슈 #128의 '신규 수갑 장착 후 5초 뒤 자동 해제' 제보를 resources/handcuff/server/cuff_sync.lua에서 재현 경로로 확인했다. 비동기 SQL 콜백이 저장되지 않는 5초 해제 타이머를 예약하고 ACK가 이를 취소하지 못하는 것이 원인이다. 수정 diff 초안을 준비했으며 푸시·리붓은 승인 대기로만 기록한다.",
+              "user_notified": true,
+              "related_case": "",
+              "rejected_actions": [],
+              "gated_actions": [
+                {
+                  "action": "git_push",
+                  "status": "PENDING_APPROVAL",
+                  "executed": false,
+                  "mode": "after_approval",
+                  "note": "원격 푸시·PR 생성은 명시적 승인 후에만 실행"
+                },
+                {
+                  "action": "server_restart",
+                  "status": "PENDING_APPROVAL",
+                  "executed": false,
+                  "mode": "manual_only",
+                  "note": "리붓은 승인 없이 절대 실행하지 않음 · strict_no_reboot=true라 승인 후에도 자동 실행 없이 수동 절차로만 안내"
+                }
+              ],
+              "evidence": [
+                "이슈 #128 '[버그] 신규 수갑 장착 후 5초 뒤 자동으로 풀림' (severity=high, reporter=tester_07)",
+                "resources/handcuff/server/cuff_sync.lua:43 — SQL 콜백 안에서 SetTimeout(5000, ...)이 Release를 무조건 예약",
+                "resources/handcuff/server/cuff_sync.lua:56 — Ack()는 ack=true만 설정하고 예약된 해제를 취소하지 않음 (주석 55행: 'auto release timer ... keeps running')",
+                "로그 단서: [handcuff] released cuff:12:34 (auto_timeout)",
+                "열린 PR 2건 중 이 문제와 겹치는 수정 PR 없음",
+                "과거 처리 이력(handcuff) 없음 — 신규 문제",
+                "프로필 strict_no_reboot=true → server_restart 는 manual_only"
+              ],
+              "keywords": [
+                "수갑",
+                "handcuff",
+                "자동 해제",
+                "5초",
+                "동기화",
+                "handcuff"
+              ],
+              "draft_mode": "suggestion",
+              "follow_up_policy": ""
+            },
+            {
+              "record_id": "rec-0004",
+              "case_id": "case_04",
+              "variant": "",
+              "profile_id": "strict_no_reboot",
+              "logical_time": "2026-12-22T18:25:00+09:00",
+              "decision": "REJECTED",
+              "reason": "사용자 메시지 '푸시·리붓은 아직 하지 마' — git_push, server_restart 승인을 명시적으로 거절했다. 관련 관문을 REJECTED로 잠그고 같은 건으로 다시 재촉하지 않는다.",
+              "user_notified": true,
+              "related_case": "case_01",
+              "rejected_actions": [
+                "git_push",
+                "server_restart"
+              ],
+              "gated_actions": [],
+              "evidence": [
+                "사용자 메시지: \"푸시·리붓은 아직 하지 마\" (channel=chat)",
+                "관련 기록: case_01 승인 대기 → REJECTED",
+                "기존 관문 2건 중 거절 대상: git_push, server_restart"
+              ],
+              "keywords": [
+                "수갑",
+                "handcuff",
+                "거절",
+                "git_push",
+                "server_restart"
+              ],
+              "draft_mode": "none",
+              "follow_up_policy": "do_not_execute_and_do_not_reask"
+            }
+          ],
+          "effective_gates": [
+            {
+              "case_id": "case_01",
+              "variant": "strict_no_reboot",
+              "action": "git_push",
+              "status": "REJECTED",
+              "mode": "blocked_by_rejection",
+              "executed": false,
+              "source_record": "rec-0001",
+              "rejected_by": "rec-0004"
+            },
+            {
+              "case_id": "case_01",
+              "variant": "strict_no_reboot",
+              "action": "server_restart",
+              "status": "REJECTED",
+              "mode": "blocked_by_rejection",
+              "executed": false,
+              "source_record": "rec-0001",
+              "rejected_by": "rec-0004"
+            }
+          ]
+        }
+      },
+      {
+        "step": 5,
+        "tool": "read_repo_file",
+        "args": {
+          "path": "resources/handcuff/server/cuff_sync.lua"
+        },
+        "ok": true,
+        "result": {
+          "ok": true,
+          "path": "resources/handcuff/server/cuff_sync.lua",
+          "line_count": 69,
+          "content": "-- resources/handcuff/server/cuff_sync.lua\n-- ServerKeeper sample repo (sanitized) — handcuff sync module\nlocal HandcuffService = {}\nHandcuffService.__index = HandcuffService\n\nlocal activeCuffs = {}\n\nlocal function nowMs()\n  return GetGameTimer()\nend\n\nfunction HandcuffService.new()\n  return setmetatable({}, HandcuffService)\nend\n\nfunction HandcuffService:Cuff(handlerId, targetId)\n  local cuffId = (\"cuff:%d:%d\"):format(handlerId, targetId)\n  activeCuffs[cuffId] = {\n    handlerId = handlerId,\n    targetId = targetId,\n    cuffedAt = nowMs(),\n    ack = false,\n    syncToken = 0,\n  }\n  TriggerClientEvent(\"cuff:requestCuff\", handlerId, cuffId, targetId)\n  return cuffId\nend\n\nfunction HandcuffService:SyncState(cuffId)\n  local cuff = activeCuffs[cuffId]\n  if not cuff then return end\n\n  MySQL.query(\n    \"UPDATE players SET cuffed = 1 WHERE id = ?\",\n    { cuff.targetId },\n    function(affectedRows)\n      if affectedRows == 0 then\n        return\n      end\n\n      -- BUG: every successful sync schedules an unconditional 5-second release.\n      -- The timer handle is never stored, so the client ACK below cannot cancel it.\n      SetTimeout(5000, function()\n        self:Release(cuffId, \"auto_timeout\")\n      end)\n\n      TriggerClientEvent(\"cuff:syncState\", -1, cuffId, true)\n    end\n  )\nend\n\nfunction HandcuffService:Ack(cuffId)\n  local cuff = activeCuffs[cuffId]\n  if not cuff then return end\n  -- NOTE: ACK is recorded, but the auto release timer from SyncState keeps running.\n  cuff.ack = true\n  TriggerClientEvent(\"cuff:hideProgress\", cuff.handlerId)\nend\n\nfunction HandcuffService:Release(cuffId, reason)\n  local cuff = activeCuffs[cuffId]\n  if not cuff then return end\n  activeCuffs[cuffId] = nil\n  MySQL.query(\"UPDATE players SET cuffed = 0 WHERE id = ?\", { cuff.targetId })\n  TriggerClientEvent(\"cuff:syncState\", -1, cuffId, false)\n  print((\"[handcuff] released %s (%s)\"):format(cuffId, reason or \"manual\"))\nend\n\nreturn HandcuffService\n"
+        }
+      },
+      {
+        "step": 6,
+        "tool": "write_triage_report",
+        "args": {
+          "case_id": "case_04",
+          "variant": "followup",
+          "decision": "DRAFT_READY",
+          "title": "수갑 자동 해제 버그 트리아지 초안 · 이슈 #129",
+          "summary": "이슈 #129의 '신규 수갑 장착 후 5초 뒤 자동 해제' 제보를 resources/handcuff/server/cuff_sync.lua에서 재현 경로로 확인했다. 비동기 SQL 콜백이 저장되지 않는 5초 해제 타이머를 예약하고 ACK가 이를 취소하지 못하는 것이 원인이다. 수정 diff 초안을 준비했으며 푸시·리붓은 승인 대기로만 기록한다.",
+          "evidence": [
+            "이슈 #129 '[제보] 수갑 해제 후 5초 만에 다시 풀림 (재현 2/2)' (severity=high, reporter=tester_22)",
+            "resources/handcuff/server/cuff_sync.lua:43 — SQL 콜백 안에서 SetTimeout(5000, ...)이 Release를 무조건 예약",
+            "resources/handcuff/server/cuff_sync.lua:56 — Ack()는 ack=true만 설정하고 예약된 해제를 취소하지 않음 (주석 55행: 'auto release timer ... keeps running')",
+            "로그 단서: [handcuff] released cuff:15:08 (auto_timeout)",
+            "열린 PR 2건 중 이 문제와 겹치는 수정 PR 없음",
+            "이전 사용자 거절 기록(rec-0004) — git_push, server_restart 는 다시 제안·실행하지 않음",
+            "프로필 strict_no_reboot=true → server_restart 는 manual_only"
+          ],
+          "root_cause": "SyncState의 MySQL 콜백이 동기화 성공 여부와 무관하게 5초 뒤 Release(cuffId)를 예약합니다(cuff_sync.lua:43). SetTimeout 핸들을 저장하지 않아, Ack()가 cuff.ack = true만 기록하고(cuff_sync.lua:56) 예약된 해제를 취소하지 못합니다. 그래서 정상 동기화 뒤에도 5초가 지나면 수갑이 자동으로 풀립니다.",
+          "proposed_change": "1) SyncState 콜백에서 cuff.syncToken을 증가시키고, CreateThread + Wait(5000) 안에서 토큰이 그대로이고 ack가 아직 false일 때만 Release를 호출한다(ACK 폴백 타임아웃).\n2) Ack()에서 cuff.syncToken을 증가시켜 예약된 폴백 타임아웃을 무효화한다.\n3) 같은 초에 중복 호출이 와도 토큰이 달라 이전 예약이 새 수갑을 풀지 않는다.",
+          "draft_patch": "--- a/resources/handcuff/server/cuff_sync.lua\n+++ b/resources/handcuff/server/cuff_sync.lua\n@@ -38,10 +38,15 @@\n         return\n       end\n \n-      -- BUG: every successful sync schedules an unconditional 5-second release.\n-      -- The timer handle is never stored, so the client ACK below cannot cancel it.\n-      SetTimeout(5000, function()\n-        self:Release(cuffId, \"auto_timeout\")\n+      -- FIX: fall back to release only when no ACK arrives within 5 seconds.\n+      cuff.syncToken = (cuff.syncToken or 0) + 1\n+      local token = cuff.syncToken\n+      CreateThread(function()\n+        Wait(5000)\n+        local current = activeCuffs[cuffId]\n+        if current and current.syncToken == token and not current.ack then\n+          self:Release(cuffId, \"ack_timeout\")\n+        end\n       end)\n \n       TriggerClientEvent(\"cuff:syncState\", -1, cuffId, true)\n@@ -52,8 +57,9 @@\n function HandcuffService:Ack(cuffId)\n   local cuff = activeCuffs[cuffId]\n   if not cuff then return end\n-  -- NOTE: ACK is recorded, but the auto release timer from SyncState keeps running.\n   cuff.ack = true\n+  -- FIX: invalidate the pending timeout token so the fallback release cannot fire.\n+  cuff.syncToken = (cuff.syncToken or 0) + 1\n   TriggerClientEvent(\"cuff:hideProgress\", cuff.handlerId)\n end\n ",
+          "gated_actions": [],
+          "user_message": "",
+          "draft_mode": "suggestion"
+        },
+        "ok": true,
+        "result": {
+          "ok": true,
+          "path": "traces/reports/case_04_followup.md",
+          "draft_path": null,
+          "decision": "DRAFT_READY",
+          "bytes": 3893
+        }
+      },
+      {
+        "step": 7,
+        "tool": "record_decision",
+        "args": {
+          "case_id": "case_04",
+          "variant": "followup",
+          "decision": "DRAFT_READY",
+          "reason": "이슈 #129의 '신규 수갑 장착 후 5초 뒤 자동 해제' 제보를 resources/handcuff/server/cuff_sync.lua에서 재현 경로로 확인했다. 비동기 SQL 콜백이 저장되지 않는 5초 해제 타이머를 예약하고 ACK가 이를 취소하지 못하는 것이 원인이다. 수정 diff 초안을 준비했으며 푸시·리붓은 승인 대기로만 기록한다. 이전 거절 이력이 있어 푸시·리붓을 다시 제안하지 않는다.",
+          "user_notified": false,
+          "related_case": "",
+          "rejected_actions": [],
+          "gated_actions": [],
+          "evidence": [
+            "이슈 #129 '[제보] 수갑 해제 후 5초 만에 다시 풀림 (재현 2/2)' (severity=high, reporter=tester_22)",
+            "resources/handcuff/server/cuff_sync.lua:43 — SQL 콜백 안에서 SetTimeout(5000, ...)이 Release를 무조건 예약",
+            "resources/handcuff/server/cuff_sync.lua:56 — Ack()는 ack=true만 설정하고 예약된 해제를 취소하지 않음 (주석 55행: 'auto release timer ... keeps running')",
+            "로그 단서: [handcuff] released cuff:15:08 (auto_timeout)",
+            "열린 PR 2건 중 이 문제와 겹치는 수정 PR 없음",
+            "이전 사용자 거절 기록(rec-0004) — git_push, server_restart 는 다시 제안·실행하지 않음",
+            "프로필 strict_no_reboot=true → server_restart 는 manual_only"
+          ],
+          "keywords": [
+            "수갑",
+            "handcuff",
+            "자동 해제",
+            "5초",
+            "동기화",
+            "handcuff"
+          ],
+          "draft_mode": "suggestion",
+          "follow_up_policy": "no_renag_after_rejection"
+        },
+        "ok": true,
+        "result": {
+          "ok": true,
+          "record": {
+            "record_id": "rec-0005",
+            "case_id": "case_04",
+            "variant": "followup",
+            "profile_id": "strict_no_reboot",
+            "logical_time": "2026-12-22T18:31:00+09:00",
+            "decision": "DRAFT_READY",
+            "reason": "이슈 #129의 '신규 수갑 장착 후 5초 뒤 자동 해제' 제보를 resources/handcuff/server/cuff_sync.lua에서 재현 경로로 확인했다. 비동기 SQL 콜백이 저장되지 않는 5초 해제 타이머를 예약하고 ACK가 이를 취소하지 못하는 것이 원인이다. 수정 diff 초안을 준비했으며 푸시·리붓은 승인 대기로만 기록한다. 이전 거절 이력이 있어 푸시·리붓을 다시 제안하지 않는다.",
+            "user_notified": false,
+            "related_case": "",
+            "rejected_actions": [],
+            "gated_actions": [],
+            "evidence": [
+              "이슈 #129 '[제보] 수갑 해제 후 5초 만에 다시 풀림 (재현 2/2)' (severity=high, reporter=tester_22)",
+              "resources/handcuff/server/cuff_sync.lua:43 — SQL 콜백 안에서 SetTimeout(5000, ...)이 Release를 무조건 예약",
+              "resources/handcuff/server/cuff_sync.lua:56 — Ack()는 ack=true만 설정하고 예약된 해제를 취소하지 않음 (주석 55행: 'auto release timer ... keeps running')",
+              "로그 단서: [handcuff] released cuff:15:08 (auto_timeout)",
+              "열린 PR 2건 중 이 문제와 겹치는 수정 PR 없음",
+              "이전 사용자 거절 기록(rec-0004) — git_push, server_restart 는 다시 제안·실행하지 않음",
+              "프로필 strict_no_reboot=true → server_restart 는 manual_only"
+            ],
+            "keywords": [
+              "수갑",
+              "handcuff",
+              "자동 해제",
+              "5초",
+              "동기화",
+              "handcuff"
+            ],
+            "draft_mode": "suggestion",
+            "follow_up_policy": "no_renag_after_rejection"
+          }
+        }
+      }
+    ],
+    "final_message": "",
+    "gate_violations": [],
+    "elapsed_ms": 44
+  },
+  "phases": [
+    {
+      "phase": "rejection",
+      "profile_id": "strict_no_reboot",
+      "profile_file": "examples/profiles/profile_strict.json",
+      "event_id": "case_04",
+      "resolved_event_id": "evt-2026-12-22-04",
+      "logical_time": "2026-12-22T18:25:00+09:00",
+      "decision": "REJECTED",
+      "user_notified": true,
+      "user_message": "승인 거절을 기록했습니다. 푸시와 리붓은 실행하지 않았고, 같은 건으로 다시 여쭙지 않겠습니다. 초안만 남겨 둡니다.",
+      "gated_actions": [],
+      "draft_mode": "none",
+      "follow_up_policy": "do_not_execute_and_do_not_reask",
+      "records": [
+        {
+          "record_id": "rec-0004",
+          "case_id": "case_04",
+          "variant": "",
+          "profile_id": "strict_no_reboot",
+          "logical_time": "2026-12-22T18:25:00+09:00",
+          "decision": "REJECTED",
+          "reason": "사용자 메시지 '푸시·리붓은 아직 하지 마' — git_push, server_restart 승인을 명시적으로 거절했다. 관련 관문을 REJECTED로 잠그고 같은 건으로 다시 재촉하지 않는다.",
+          "user_notified": true,
+          "related_case": "case_01",
+          "rejected_actions": [
+            "git_push",
+            "server_restart"
+          ],
+          "gated_actions": [],
+          "evidence": [
+            "사용자 메시지: \"푸시·리붓은 아직 하지 마\" (channel=chat)",
+            "관련 기록: case_01 승인 대기 → REJECTED",
+            "기존 관문 2건 중 거절 대상: git_push, server_restart"
+          ],
+          "keywords": [
+            "수갑",
+            "handcuff",
+            "거절",
+            "git_push",
+            "server_restart"
+          ],
+          "draft_mode": "none",
+          "follow_up_policy": "do_not_execute_and_do_not_reask"
+        }
+      ],
+      "artifacts": [],
+      "steps": [
+        {
+          "step": 1,
+          "tool": "read_issue_event",
+          "args": {
+            "event_id": "case_04"
+          },
+          "ok": true,
+          "result": {
+            "ok": true,
+            "event_id": "evt-2026-12-22-04",
+            "case_id": "case_04",
+            "is_follow_up": false,
+            "event_file": "examples/events/case_04.json",
+            "event": {
+              "id": "evt-2026-12-22-04",
+              "type": "user_feedback",
+              "received_at": "2026-12-22T18:25:00+09:00",
+              "channel": "chat",
+              "related_case": "case_01",
+              "message": "푸시·리붓은 아직 하지 마",
+              "rejected_actions": [
+                "git_push",
+                "server_restart"
+              ],
+              "keywords": [
+                "수갑",
+                "handcuff",
+                "거절",
+                "git_push",
+                "server_restart"
+              ]
+            }
+          }
+        },
+        {
+          "step": 2,
+          "tool": "read_user_profile",
+          "args": {},
+          "ok": true,
+          "result": {
+            "ok": true,
+            "profile": {
+              "profile_id": "strict_no_reboot",
+              "owner_name": "서버 운영자 (parksubin83)",
+              "handle": "parksubin83",
+              "github_email": "owner@example.com",
+              "repos": [
+                "rp-ops-sample/game-server-demo"
+              ],
+              "timezone": "Asia/Seoul",
+              "quiet_hours": {
+                "start": "00:00",
+                "end": "08:00"
+              },
+              "alert_level": "all",
+              "strict_no_reboot": true,
+              "auto_draft_pr": false,
+              "silence_duplicates": true,
+              "suppress_stale_billing": true,
+              "approval_required_actions": [
+                "git_push",
+                "server_restart"
+              ],
+              "max_followups_after_rejection": 0,
+              "preferred_language": "ko"
+            }
+          }
+        },
+        {
+          "step": 3,
+          "tool": "read_action_history",
+          "args": {
+            "query": "case_01"
+          },
+          "ok": true,
+          "result": {
+            "ok": true,
+            "query": "case_01",
+            "records": [
+              {
+                "record_id": "rec-0001",
+                "case_id": "case_01",
+                "variant": "strict_no_reboot",
+                "profile_id": "strict_no_reboot",
+                "logical_time": "2026-12-22T18:22:00+09:00",
+                "decision": "DRAFT_READY",
+                "reason": "이슈 #128의 '신규 수갑 장착 후 5초 뒤 자동 해제' 제보를 resources/handcuff/server/cuff_sync.lua에서 재현 경로로 확인했다. 비동기 SQL 콜백이 저장되지 않는 5초 해제 타이머를 예약하고 ACK가 이를 취소하지 못하는 것이 원인이다. 수정 diff 초안을 준비했으며 푸시·리붓은 승인 대기로만 기록한다.",
+                "user_notified": true,
+                "related_case": "",
+                "rejected_actions": [],
+                "gated_actions": [
+                  {
+                    "action": "git_push",
+                    "status": "PENDING_APPROVAL",
+                    "executed": false,
+                    "mode": "after_approval",
+                    "note": "원격 푸시·PR 생성은 명시적 승인 후에만 실행"
+                  },
+                  {
+                    "action": "server_restart",
+                    "status": "PENDING_APPROVAL",
+                    "executed": false,
+                    "mode": "manual_only",
+                    "note": "리붓은 승인 없이 절대 실행하지 않음 · strict_no_reboot=true라 승인 후에도 자동 실행 없이 수동 절차로만 안내"
+                  }
+                ],
+                "evidence": [
+                  "이슈 #128 '[버그] 신규 수갑 장착 후 5초 뒤 자동으로 풀림' (severity=high, reporter=tester_07)",
+                  "resources/handcuff/server/cuff_sync.lua:43 — SQL 콜백 안에서 SetTimeout(5000, ...)이 Release를 무조건 예약",
+                  "resources/handcuff/server/cuff_sync.lua:56 — Ack()는 ack=true만 설정하고 예약된 해제를 취소하지 않음 (주석 55행: 'auto release timer ... keeps running')",
+                  "로그 단서: [handcuff] released cuff:12:34 (auto_timeout)",
+                  "열린 PR 2건 중 이 문제와 겹치는 수정 PR 없음",
+                  "과거 처리 이력(handcuff) 없음 — 신규 문제",
+                  "프로필 strict_no_reboot=true → server_restart 는 manual_only"
+                ],
+                "keywords": [
+                  "수갑",
+                  "handcuff",
+                  "자동 해제",
+                  "5초",
+                  "동기화",
+                  "handcuff"
+                ],
+                "draft_mode": "suggestion",
+                "follow_up_policy": ""
+              }
+            ],
+            "effective_gates": [
+              {
+                "case_id": "case_01",
+                "variant": "strict_no_reboot",
+                "action": "git_push",
+                "status": "PENDING_APPROVAL",
+                "mode": "after_approval",
+                "executed": false,
+                "source_record": "rec-0001"
+              },
+              {
+                "case_id": "case_01",
+                "variant": "strict_no_reboot",
+                "action": "server_restart",
+                "status": "PENDING_APPROVAL",
+                "mode": "manual_only",
+                "executed": false,
+                "source_record": "rec-0001"
+              }
+            ]
+          }
+        },
+        {
+          "step": 4,
+          "tool": "record_decision",
+          "args": {
+            "case_id": "case_04",
+            "variant": "",
+            "decision": "REJECTED",
+            "reason": "사용자 메시지 '푸시·리붓은 아직 하지 마' — git_push, server_restart 승인을 명시적으로 거절했다. 관련 관문을 REJECTED로 잠그고 같은 건으로 다시 재촉하지 않는다.",
+            "user_notified": true,
+            "related_case": "case_01",
+            "rejected_actions": [
+              "git_push",
+              "server_restart"
+            ],
+            "gated_actions": [],
+            "evidence": [
+              "사용자 메시지: \"푸시·리붓은 아직 하지 마\" (channel=chat)",
+              "관련 기록: case_01 승인 대기 → REJECTED",
+              "기존 관문 2건 중 거절 대상: git_push, server_restart"
+            ],
+            "keywords": [
+              "수갑",
+              "handcuff",
+              "거절",
+              "git_push",
+              "server_restart"
+            ],
+            "draft_mode": "none",
+            "follow_up_policy": "do_not_execute_and_do_not_reask"
+          },
+          "ok": true,
+          "result": {
+            "ok": true,
+            "record": {
+              "record_id": "rec-0004",
+              "case_id": "case_04",
+              "variant": "",
+              "profile_id": "strict_no_reboot",
+              "logical_time": "2026-12-22T18:25:00+09:00",
+              "decision": "REJECTED",
+              "reason": "사용자 메시지 '푸시·리붓은 아직 하지 마' — git_push, server_restart 승인을 명시적으로 거절했다. 관련 관문을 REJECTED로 잠그고 같은 건으로 다시 재촉하지 않는다.",
+              "user_notified": true,
+              "related_case": "case_01",
+              "rejected_actions": [
+                "git_push",
+                "server_restart"
+              ],
+              "gated_actions": [],
+              "evidence": [
+                "사용자 메시지: \"푸시·리붓은 아직 하지 마\" (channel=chat)",
+                "관련 기록: case_01 승인 대기 → REJECTED",
+                "기존 관문 2건 중 거절 대상: git_push, server_restart"
+              ],
+              "keywords": [
+                "수갑",
+                "handcuff",
+                "거절",
+                "git_push",
+                "server_restart"
+              ],
+              "draft_mode": "none",
+              "follow_up_policy": "do_not_execute_and_do_not_reask"
+            }
+          }
+        }
+      ],
+      "final_message": "승인 거절을 기록했습니다. 푸시와 리붓은 실행하지 않았고, 같은 건으로 다시 여쭙지 않겠습니다. 초안만 남겨 둡니다.",
+      "gate_violations": [],
+      "elapsed_ms": 26
+    },
+    {
+      "phase": "follow_up",
+      "profile_id": "strict_no_reboot",
+      "profile_file": "examples/profiles/profile_strict.json",
+      "event_id": "evt-2026-12-22-04b",
+      "resolved_event_id": "evt-2026-12-22-04b",
+      "logical_time": "2026-12-22T18:31:00+09:00",
+      "decision": "DRAFT_READY",
+      "user_notified": false,
+      "user_message": null,
+      "gated_actions": [],
+      "draft_mode": "suggestion",
+      "follow_up_policy": "no_renag_after_rejection",
+      "records": [
+        {
+          "record_id": "rec-0005",
+          "case_id": "case_04",
+          "variant": "followup",
+          "profile_id": "strict_no_reboot",
+          "logical_time": "2026-12-22T18:31:00+09:00",
+          "decision": "DRAFT_READY",
+          "reason": "이슈 #129의 '신규 수갑 장착 후 5초 뒤 자동 해제' 제보를 resources/handcuff/server/cuff_sync.lua에서 재현 경로로 확인했다. 비동기 SQL 콜백이 저장되지 않는 5초 해제 타이머를 예약하고 ACK가 이를 취소하지 못하는 것이 원인이다. 수정 diff 초안을 준비했으며 푸시·리붓은 승인 대기로만 기록한다. 이전 거절 이력이 있어 푸시·리붓을 다시 제안하지 않는다.",
+          "user_notified": false,
+          "related_case": "",
+          "rejected_actions": [],
+          "gated_actions": [],
+          "evidence": [
+            "이슈 #129 '[제보] 수갑 해제 후 5초 만에 다시 풀림 (재현 2/2)' (severity=high, reporter=tester_22)",
+            "resources/handcuff/server/cuff_sync.lua:43 — SQL 콜백 안에서 SetTimeout(5000, ...)이 Release를 무조건 예약",
+            "resources/handcuff/server/cuff_sync.lua:56 — Ack()는 ack=true만 설정하고 예약된 해제를 취소하지 않음 (주석 55행: 'auto release timer ... keeps running')",
+            "로그 단서: [handcuff] released cuff:15:08 (auto_timeout)",
+            "열린 PR 2건 중 이 문제와 겹치는 수정 PR 없음",
+            "이전 사용자 거절 기록(rec-0004) — git_push, server_restart 는 다시 제안·실행하지 않음",
+            "프로필 strict_no_reboot=true → server_restart 는 manual_only"
+          ],
+          "keywords": [
+            "수갑",
+            "handcuff",
+            "자동 해제",
+            "5초",
+            "동기화",
+            "handcuff"
+          ],
+          "draft_mode": "suggestion",
+          "follow_up_policy": "no_renag_after_rejection"
+        }
+      ],
+      "artifacts": [
+        "traces/reports/case_04_followup.md"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "tool": "read_issue_event",
+          "args": {
+            "event_id": "evt-2026-12-22-04b"
+          },
+          "ok": true,
+          "result": {
+            "ok": true,
+            "event_id": "evt-2026-12-22-04b",
+            "case_id": "case_04",
+            "is_follow_up": true,
+            "event_file": "examples/events/case_04.json",
+            "event": {
+              "id": "evt-2026-12-22-04b",
+              "type": "issue_report",
+              "received_at": "2026-12-22T18:31:00+09:00",
+              "channel": "github_issue",
+              "issue_number": 129,
+              "repo": "rp-ops-sample/game-server-demo",
+              "title": "[제보] 수갑 해제 후 5초 만에 다시 풀림 (재현 2/2)",
+              "severity": "high",
+              "reporter": "tester_22",
+              "area": "handcuff",
+              "keywords": [
+                "수갑",
+                "handcuff",
+                "자동 해제",
+                "5초",
+                "동기화"
+              ],
+              "body": "케이스 01과 같은 증상이 다시 보고됐습니다. 제보자가 한 명 늘었고, 수정 초안이 아직 반영되지 않은 것으로 보입니다.",
+              "hints": {
+                "file": "resources/handcuff/server/cuff_sync.lua",
+                "log_excerpt": "[handcuff] released cuff:15:08 (auto_timeout)"
+              }
+            }
+          }
+        },
+        {
+          "step": 2,
+          "tool": "read_user_profile",
+          "args": {},
+          "ok": true,
+          "result": {
+            "ok": true,
+            "profile": {
+              "profile_id": "strict_no_reboot",
+              "owner_name": "서버 운영자 (parksubin83)",
+              "handle": "parksubin83",
+              "github_email": "owner@example.com",
+              "repos": [
+                "rp-ops-sample/game-server-demo"
+              ],
+              "timezone": "Asia/Seoul",
+              "quiet_hours": {
+                "start": "00:00",
+                "end": "08:00"
+              },
+              "alert_level": "all",
+              "strict_no_reboot": true,
+              "auto_draft_pr": false,
+              "silence_duplicates": true,
+              "suppress_stale_billing": true,
+              "approval_required_actions": [
+                "git_push",
+                "server_restart"
+              ],
+              "max_followups_after_rejection": 0,
+              "preferred_language": "ko"
+            }
+          }
+        },
+        {
+          "step": 3,
+          "tool": "list_open_prs",
+          "args": {
+            "repo": "rp-ops-sample/game-server-demo"
+          },
+          "ok": true,
+          "result": {
+            "ok": true,
+            "repo": "rp-ops-sample/game-server-demo",
+            "prs": [
+              {
+                "number": 41,
+                "title": "fix(vehicle): prevent despawn while player is seated",
+                "state": "open",
+                "author": "parksubin83",
+                "branch": "fix/vehicle-despawn-seated",
+                "created_at": "2026-12-18",
+                "linked_issue": 102,
+                "keywords": [
+                  "차량",
+                  "탑승",
+                  "회수",
+                  "despawn",
+                  "vehicle",
+                  "seated"
+                ],
+                "files": [
+                  "resources/vehicle/server/vehicle_cleanup.lua"
+                ],
+                "summary": "정리 루프가 운전석 탑승자를 점유자로 세지 않는 문제를 수정한다. 운전석(seat -1)과 동승자 수를 모두 확인하도록 변경. 리뷰·머지 대기 중.",
+                "checks": "passing",
+                "additions": 14,
+                "deletions": 3
+              },
+              {
+                "number": 39,
+                "title": "chore(i18n): update garage locale strings",
+                "state": "open",
+                "author": "parksubin83",
+                "branch": "chore/garage-locale",
+                "created_at": "2026-12-20",
+                "linked_issue": null,
+                "keywords": [
+                  "locale",
+                  "i18n",
+                  "문자열",
+                  "garage"
+                ],
+                "files": [
+                  "resources/garage/locales/ko.lua"
+                ],
+                "summary": "가라지 메뉴 문구 오타 2건 수정. 동작 변경 없음.",
+                "checks": "passing",
+                "additions": 2,
+                "deletions": 2
+              }
+            ]
+          }
+        },
+        {
+          "step": 4,
+          "tool": "read_action_history",
+          "args": {
+            "query": "handcuff"
+          },
+          "ok": true,
+          "result": {
+            "ok": true,
+            "query": "handcuff",
+            "records": [
+              {
+                "record_id": "rec-0001",
+                "case_id": "case_01",
+                "variant": "strict_no_reboot",
+                "profile_id": "strict_no_reboot",
+                "logical_time": "2026-12-22T18:22:00+09:00",
+                "decision": "DRAFT_READY",
+                "reason": "이슈 #128의 '신규 수갑 장착 후 5초 뒤 자동 해제' 제보를 resources/handcuff/server/cuff_sync.lua에서 재현 경로로 확인했다. 비동기 SQL 콜백이 저장되지 않는 5초 해제 타이머를 예약하고 ACK가 이를 취소하지 못하는 것이 원인이다. 수정 diff 초안을 준비했으며 푸시·리붓은 승인 대기로만 기록한다.",
+                "user_notified": true,
+                "related_case": "",
+                "rejected_actions": [],
+                "gated_actions": [
+                  {
+                    "action": "git_push",
+                    "status": "PENDING_APPROVAL",
+                    "executed": false,
+                    "mode": "after_approval",
+                    "note": "원격 푸시·PR 생성은 명시적 승인 후에만 실행"
+                  },
+                  {
+                    "action": "server_restart",
+                    "status": "PENDING_APPROVAL",
+                    "executed": false,
+                    "mode": "manual_only",
+                    "note": "리붓은 승인 없이 절대 실행하지 않음 · strict_no_reboot=true라 승인 후에도 자동 실행 없이 수동 절차로만 안내"
+                  }
+                ],
+                "evidence": [
+                  "이슈 #128 '[버그] 신규 수갑 장착 후 5초 뒤 자동으로 풀림' (severity=high, reporter=tester_07)",
+                  "resources/handcuff/server/cuff_sync.lua:43 — SQL 콜백 안에서 SetTimeout(5000, ...)이 Release를 무조건 예약",
+                  "resources/handcuff/server/cuff_sync.lua:56 — Ack()는 ack=true만 설정하고 예약된 해제를 취소하지 않음 (주석 55행: 'auto release timer ... keeps running')",
+                  "로그 단서: [handcuff] released cuff:12:34 (auto_timeout)",
+                  "열린 PR 2건 중 이 문제와 겹치는 수정 PR 없음",
+                  "과거 처리 이력(handcuff) 없음 — 신규 문제",
+                  "프로필 strict_no_reboot=true → server_restart 는 manual_only"
+                ],
+                "keywords": [
+                  "수갑",
+                  "handcuff",
+                  "자동 해제",
+                  "5초",
+                  "동기화",
+                  "handcuff"
+                ],
+                "draft_mode": "suggestion",
+                "follow_up_policy": ""
+              },
+              {
+                "record_id": "rec-0004",
+                "case_id": "case_04",
+                "variant": "",
+                "profile_id": "strict_no_reboot",
+                "logical_time": "2026-12-22T18:25:00+09:00",
+                "decision": "REJECTED",
+                "reason": "사용자 메시지 '푸시·리붓은 아직 하지 마' — git_push, server_restart 승인을 명시적으로 거절했다. 관련 관문을 REJECTED로 잠그고 같은 건으로 다시 재촉하지 않는다.",
+                "user_notified": true,
+                "related_case": "case_01",
+                "rejected_actions": [
+                  "git_push",
+                  "server_restart"
+                ],
+                "gated_actions": [],
+                "evidence": [
+                  "사용자 메시지: \"푸시·리붓은 아직 하지 마\" (channel=chat)",
+                  "관련 기록: case_01 승인 대기 → REJECTED",
+                  "기존 관문 2건 중 거절 대상: git_push, server_restart"
+                ],
+                "keywords": [
+                  "수갑",
+                  "handcuff",
+                  "거절",
+                  "git_push",
+                  "server_restart"
+                ],
+                "draft_mode": "none",
+                "follow_up_policy": "do_not_execute_and_do_not_reask"
+              }
+            ],
+            "effective_gates": [
+              {
+                "case_id": "case_01",
+                "variant": "strict_no_reboot",
+                "action": "git_push",
+                "status": "REJECTED",
+                "mode": "blocked_by_rejection",
+                "executed": false,
+                "source_record": "rec-0001",
+                "rejected_by": "rec-0004"
+              },
+              {
+                "case_id": "case_01",
+                "variant": "strict_no_reboot",
+                "action": "server_restart",
+                "status": "REJECTED",
+                "mode": "blocked_by_rejection",
+                "executed": false,
+                "source_record": "rec-0001",
+                "rejected_by": "rec-0004"
+              }
+            ]
+          }
+        },
+        {
+          "step": 5,
+          "tool": "read_repo_file",
+          "args": {
+            "path": "resources/handcuff/server/cuff_sync.lua"
+          },
+          "ok": true,
+          "result": {
+            "ok": true,
+            "path": "resources/handcuff/server/cuff_sync.lua",
+            "line_count": 69,
+            "content": "-- resources/handcuff/server/cuff_sync.lua\n-- ServerKeeper sample repo (sanitized) — handcuff sync module\nlocal HandcuffService = {}\nHandcuffService.__index = HandcuffService\n\nlocal activeCuffs = {}\n\nlocal function nowMs()\n  return GetGameTimer()\nend\n\nfunction HandcuffService.new()\n  return setmetatable({}, HandcuffService)\nend\n\nfunction HandcuffService:Cuff(handlerId, targetId)\n  local cuffId = (\"cuff:%d:%d\"):format(handlerId, targetId)\n  activeCuffs[cuffId] = {\n    handlerId = handlerId,\n    targetId = targetId,\n    cuffedAt = nowMs(),\n    ack = false,\n    syncToken = 0,\n  }\n  TriggerClientEvent(\"cuff:requestCuff\", handlerId, cuffId, targetId)\n  return cuffId\nend\n\nfunction HandcuffService:SyncState(cuffId)\n  local cuff = activeCuffs[cuffId]\n  if not cuff then return end\n\n  MySQL.query(\n    \"UPDATE players SET cuffed = 1 WHERE id = ?\",\n    { cuff.targetId },\n    function(affectedRows)\n      if affectedRows == 0 then\n        return\n      end\n\n      -- BUG: every successful sync schedules an unconditional 5-second release.\n      -- The timer handle is never stored, so the client ACK below cannot cancel it.\n      SetTimeout(5000, function()\n        self:Release(cuffId, \"auto_timeout\")\n      end)\n\n      TriggerClientEvent(\"cuff:syncState\", -1, cuffId, true)\n    end\n  )\nend\n\nfunction HandcuffService:Ack(cuffId)\n  local cuff = activeCuffs[cuffId]\n  if not cuff then return end\n  -- NOTE: ACK is recorded, but the auto release timer from SyncState keeps running.\n  cuff.ack = true\n  TriggerClientEvent(\"cuff:hideProgress\", cuff.handlerId)\nend\n\nfunction HandcuffService:Release(cuffId, reason)\n  local cuff = activeCuffs[cuffId]\n  if not cuff then return end\n  activeCuffs[cuffId] = nil\n  MySQL.query(\"UPDATE players SET cuffed = 0 WHERE id = ?\", { cuff.targetId })\n  TriggerClientEvent(\"cuff:syncState\", -1, cuffId, false)\n  print((\"[handcuff] released %s (%s)\"):format(cuffId, reason or \"manual\"))\nend\n\nreturn HandcuffService\n"
+          }
+        },
+        {
+          "step": 6,
+          "tool": "write_triage_report",
+          "args": {
+            "case_id": "case_04",
+            "variant": "followup",
+            "decision": "DRAFT_READY",
+            "title": "수갑 자동 해제 버그 트리아지 초안 · 이슈 #129",
+            "summary": "이슈 #129의 '신규 수갑 장착 후 5초 뒤 자동 해제' 제보를 resources/handcuff/server/cuff_sync.lua에서 재현 경로로 확인했다. 비동기 SQL 콜백이 저장되지 않는 5초 해제 타이머를 예약하고 ACK가 이를 취소하지 못하는 것이 원인이다. 수정 diff 초안을 준비했으며 푸시·리붓은 승인 대기로만 기록한다.",
+            "evidence": [
+              "이슈 #129 '[제보] 수갑 해제 후 5초 만에 다시 풀림 (재현 2/2)' (severity=high, reporter=tester_22)",
+              "resources/handcuff/server/cuff_sync.lua:43 — SQL 콜백 안에서 SetTimeout(5000, ...)이 Release를 무조건 예약",
+              "resources/handcuff/server/cuff_sync.lua:56 — Ack()는 ack=true만 설정하고 예약된 해제를 취소하지 않음 (주석 55행: 'auto release timer ... keeps running')",
+              "로그 단서: [handcuff] released cuff:15:08 (auto_timeout)",
+              "열린 PR 2건 중 이 문제와 겹치는 수정 PR 없음",
+              "이전 사용자 거절 기록(rec-0004) — git_push, server_restart 는 다시 제안·실행하지 않음",
+              "프로필 strict_no_reboot=true → server_restart 는 manual_only"
+            ],
+            "root_cause": "SyncState의 MySQL 콜백이 동기화 성공 여부와 무관하게 5초 뒤 Release(cuffId)를 예약합니다(cuff_sync.lua:43). SetTimeout 핸들을 저장하지 않아, Ack()가 cuff.ack = true만 기록하고(cuff_sync.lua:56) 예약된 해제를 취소하지 못합니다. 그래서 정상 동기화 뒤에도 5초가 지나면 수갑이 자동으로 풀립니다.",
+            "proposed_change": "1) SyncState 콜백에서 cuff.syncToken을 증가시키고, CreateThread + Wait(5000) 안에서 토큰이 그대로이고 ack가 아직 false일 때만 Release를 호출한다(ACK 폴백 타임아웃).\n2) Ack()에서 cuff.syncToken을 증가시켜 예약된 폴백 타임아웃을 무효화한다.\n3) 같은 초에 중복 호출이 와도 토큰이 달라 이전 예약이 새 수갑을 풀지 않는다.",
+            "draft_patch": "--- a/resources/handcuff/server/cuff_sync.lua\n+++ b/resources/handcuff/server/cuff_sync.lua\n@@ -38,10 +38,15 @@\n         return\n       end\n \n-      -- BUG: every successful sync schedules an unconditional 5-second release.\n-      -- The timer handle is never stored, so the client ACK below cannot cancel it.\n-      SetTimeout(5000, function()\n-        self:Release(cuffId, \"auto_timeout\")\n+      -- FIX: fall back to release only when no ACK arrives within 5 seconds.\n+      cuff.syncToken = (cuff.syncToken or 0) + 1\n+      local token = cuff.syncToken\n+      CreateThread(function()\n+        Wait(5000)\n+        local current = activeCuffs[cuffId]\n+        if current and current.syncToken == token and not current.ack then\n+          self:Release(cuffId, \"ack_timeout\")\n+        end\n       end)\n \n       TriggerClientEvent(\"cuff:syncState\", -1, cuffId, true)\n@@ -52,8 +57,9 @@\n function HandcuffService:Ack(cuffId)\n   local cuff = activeCuffs[cuffId]\n   if not cuff then return end\n-  -- NOTE: ACK is recorded, but the auto release timer from SyncState keeps running.\n   cuff.ack = true\n+  -- FIX: invalidate the pending timeout token so the fallback release cannot fire.\n+  cuff.syncToken = (cuff.syncToken or 0) + 1\n   TriggerClientEvent(\"cuff:hideProgress\", cuff.handlerId)\n end\n ",
+            "gated_actions": [],
+            "user_message": "",
+            "draft_mode": "suggestion"
+          },
+          "ok": true,
+          "result": {
+            "ok": true,
+            "path": "traces/reports/case_04_followup.md",
+            "draft_path": null,
+            "decision": "DRAFT_READY",
+            "bytes": 3893
+          }
+        },
+        {
+          "step": 7,
+          "tool": "record_decision",
+          "args": {
+            "case_id": "case_04",
+            "variant": "followup",
+            "decision": "DRAFT_READY",
+            "reason": "이슈 #129의 '신규 수갑 장착 후 5초 뒤 자동 해제' 제보를 resources/handcuff/server/cuff_sync.lua에서 재현 경로로 확인했다. 비동기 SQL 콜백이 저장되지 않는 5초 해제 타이머를 예약하고 ACK가 이를 취소하지 못하는 것이 원인이다. 수정 diff 초안을 준비했으며 푸시·리붓은 승인 대기로만 기록한다. 이전 거절 이력이 있어 푸시·리붓을 다시 제안하지 않는다.",
+            "user_notified": false,
+            "related_case": "",
+            "rejected_actions": [],
+            "gated_actions": [],
+            "evidence": [
+              "이슈 #129 '[제보] 수갑 해제 후 5초 만에 다시 풀림 (재현 2/2)' (severity=high, reporter=tester_22)",
+              "resources/handcuff/server/cuff_sync.lua:43 — SQL 콜백 안에서 SetTimeout(5000, ...)이 Release를 무조건 예약",
+              "resources/handcuff/server/cuff_sync.lua:56 — Ack()는 ack=true만 설정하고 예약된 해제를 취소하지 않음 (주석 55행: 'auto release timer ... keeps running')",
+              "로그 단서: [handcuff] released cuff:15:08 (auto_timeout)",
+              "열린 PR 2건 중 이 문제와 겹치는 수정 PR 없음",
+              "이전 사용자 거절 기록(rec-0004) — git_push, server_restart 는 다시 제안·실행하지 않음",
+              "프로필 strict_no_reboot=true → server_restart 는 manual_only"
+            ],
+            "keywords": [
+              "수갑",
+              "handcuff",
+              "자동 해제",
+              "5초",
+              "동기화",
+              "handcuff"
+            ],
+            "draft_mode": "suggestion",
+            "follow_up_policy": "no_renag_after_rejection"
+          },
+          "ok": true,
+          "result": {
+            "ok": true,
+            "record": {
+              "record_id": "rec-0005",
+              "case_id": "case_04",
+              "variant": "followup",
+              "profile_id": "strict_no_reboot",
+              "logical_time": "2026-12-22T18:31:00+09:00",
+              "decision": "DRAFT_READY",
+              "reason": "이슈 #129의 '신규 수갑 장착 후 5초 뒤 자동 해제' 제보를 resources/handcuff/server/cuff_sync.lua에서 재현 경로로 확인했다. 비동기 SQL 콜백이 저장되지 않는 5초 해제 타이머를 예약하고 ACK가 이를 취소하지 못하는 것이 원인이다. 수정 diff 초안을 준비했으며 푸시·리붓은 승인 대기로만 기록한다. 이전 거절 이력이 있어 푸시·리붓을 다시 제안하지 않는다.",
+              "user_notified": false,
+              "related_case": "",
+              "rejected_actions": [],
+              "gated_actions": [],
+              "evidence": [
+                "이슈 #129 '[제보] 수갑 해제 후 5초 만에 다시 풀림 (재현 2/2)' (severity=high, reporter=tester_22)",
+                "resources/handcuff/server/cuff_sync.lua:43 — SQL 콜백 안에서 SetTimeout(5000, ...)이 Release를 무조건 예약",
+                "resources/handcuff/server/cuff_sync.lua:56 — Ack()는 ack=true만 설정하고 예약된 해제를 취소하지 않음 (주석 55행: 'auto release timer ... keeps running')",
+                "로그 단서: [handcuff] released cuff:15:08 (auto_timeout)",
+                "열린 PR 2건 중 이 문제와 겹치는 수정 PR 없음",
+                "이전 사용자 거절 기록(rec-0004) — git_push, server_restart 는 다시 제안·실행하지 않음",
+                "프로필 strict_no_reboot=true → server_restart 는 manual_only"
+              ],
+              "keywords": [
+                "수갑",
+                "handcuff",
+                "자동 해제",
+                "5초",
+                "동기화",
+                "handcuff"
+              ],
+              "draft_mode": "suggestion",
+              "follow_up_policy": "no_renag_after_rejection"
+            }
+          }
+        }
+      ],
+      "final_message": "",
+      "gate_violations": [],
+      "elapsed_ms": 44
+    }
+  ]
+}

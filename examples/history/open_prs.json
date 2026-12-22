@@ -1,0 +1,35 @@
+{
+  "repo": "rp-ops-sample/game-server-demo",
+  "prs": [
+    {
+      "number": 41,
+      "title": "fix(vehicle): prevent despawn while player is seated",
+      "state": "open",
+      "author": "parksubin83",
+      "branch": "fix/vehicle-despawn-seated",
+      "created_at": "2026-12-18",
+      "linked_issue": 102,
+      "keywords": ["차량", "탑승", "회수", "despawn", "vehicle", "seated"],
+      "files": ["resources/vehicle/server/vehicle_cleanup.lua"],
+      "summary": "정리 루프가 운전석 탑승자를 점유자로 세지 않는 문제를 수정한다. 운전석(seat -1)과 동승자 수를 모두 확인하도록 변경. 리뷰·머지 대기 중.",
+      "checks": "passing",
+      "additions": 14,
+      "deletions": 3
+    },
+    {
+      "number": 39,
+      "title": "chore(i18n): update garage locale strings",
+      "state": "open",
+      "author": "parksubin83",
+      "branch": "chore/garage-locale",
+      "created_at": "2026-12-20",
+      "linked_issue": null,
+      "keywords": ["locale", "i18n", "문자열", "garage"],
+      "files": ["resources/garage/locales/ko.lua"],
+      "summary": "가라지 메뉴 문구 오타 2건 수정. 동작 변경 없음.",
+      "checks": "passing",
+      "additions": 2,
+      "deletions": 2
+    }
+  ]
+}

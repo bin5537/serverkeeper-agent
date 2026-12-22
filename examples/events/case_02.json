@@ -1,0 +1,23 @@
+{
+  "case_id": "case_02",
+  "title": "이미 해결된 중복 제보 → 침묵(SILENT)",
+  "profile": "examples/profiles/profile_strict.json",
+  "event": {
+    "id": "evt-2026-12-22-02",
+    "type": "issue_report",
+    "received_at": "2026-12-22T18:23:00+09:00",
+    "channel": "discord_relay",
+    "issue_number": 137,
+    "repo": "rp-ops-sample/game-server-demo",
+    "title": "[제보] 차량 탑승 중인데 차가 회수됨",
+    "severity": "high",
+    "reporter": "player_0412",
+    "area": "vehicle",
+    "keywords": ["차량", "탑승", "회수", "despawn", "vehicle"],
+    "body": "차에 타고 가만히 있는데 갑자기 차량이 회수되고 장비를 잃었습니다. 어제도 같은 일이 있었습니다.",
+    "hints": {
+      "file": "resources/vehicle/server/vehicle_cleanup.lua",
+      "log_excerpt": "[vehicle_cleanup] despawn vehicle=4821 idle=0 seated=true"
+    }
+  }
+}

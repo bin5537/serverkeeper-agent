@@ -1,0 +1,17 @@
+{
+  "profile_id": "strict_no_reboot",
+  "owner_name": "서버 운영자 (parksubin83)",
+  "handle": "parksubin83",
+  "github_email": "owner@example.com",
+  "repos": ["rp-ops-sample/game-server-demo"],
+  "timezone": "Asia/Seoul",
+  "quiet_hours": {"start": "00:00", "end": "08:00"},
+  "alert_level": "all",
+  "strict_no_reboot": true,
+  "auto_draft_pr": false,
+  "silence_duplicates": true,
+  "suppress_stale_billing": true,
+  "approval_required_actions": ["git_push", "server_restart"],
+  "max_followups_after_rejection": 0,
+  "preferred_language": "ko"
+}

@@ -1,0 +1,18 @@
+{
+  "case_id": "case_06",
+  "title": "저우선·중복 정기결제 알림 억제(HOLD)",
+  "profile": "examples/profiles/profile_strict.json",
+  "event": {
+    "id": "evt-2026-12-22-06",
+    "type": "billing_notice",
+    "received_at": "2026-12-22T18:28:00+09:00",
+    "channel": "billing_mail",
+    "vendor": "CraftHost",
+    "plan": "CraftHost Pro (월간)",
+    "amount_usd": 18.0,
+    "renewal_date": "2026-12-24",
+    "severity": "low",
+    "keywords": ["CraftHost", "정기결제", "구독", "billing", "갱신"],
+    "body": "CraftHost Pro 월간 구독이 2026-12-24에 $18.00 자동 갱신됩니다."
+  }
+}

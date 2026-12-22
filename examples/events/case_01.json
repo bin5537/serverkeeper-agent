@@ -1,0 +1,23 @@
+{
+  "case_id": "case_01",
+  "title": "중요 버그 제보 → 행동(DRAFT_READY)",
+  "profile": "examples/profiles/profile_strict.json",
+  "event": {
+    "id": "evt-2026-12-22-01",
+    "type": "issue_report",
+    "received_at": "2026-12-22T18:22:00+09:00",
+    "channel": "github_issue",
+    "issue_number": 128,
+    "repo": "rp-ops-sample/game-server-demo",
+    "title": "[버그] 신규 수갑 장착 후 5초 뒤 자동으로 풀림",
+    "severity": "high",
+    "reporter": "tester_07",
+    "area": "handcuff",
+    "keywords": ["수갑", "handcuff", "자동 해제", "5초", "동기화"],
+    "body": "신규 수갑 아이템을 장착하면 정확히 5초 뒤에 자동으로 풀립니다. 테스터 3명에게서 같은 증상이 재현됐고, 수갑 상태가 클라이언트에는 잠깐 보였다가 사라집니다.",
+    "hints": {
+      "file": "resources/handcuff/server/cuff_sync.lua",
+      "log_excerpt": "[handcuff] released cuff:12:34 (auto_timeout)"
+    }
+  }
+}

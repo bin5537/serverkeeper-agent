@@ -1,0 +1,1 @@
+{"branch": "serverkeeper/draft-case_05_auto_draft_pr", "base_repo": "rp-ops-sample/game-server-demo", "pushed": false, "requires_approval": ["git_push"], "created_by": "ServerKeeper write_triage_report (auto_draft_pr=true)", "logical_time": "2026-12-22T18:26:00+09:00"}

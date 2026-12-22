@@ -1,0 +1,34 @@
+[
+  {
+    "record_id": "hist-2026-12-18-01",
+    "date": "2026-12-18",
+    "kind": "issue_triage",
+    "subject": "차량 탑승 중 회수(despawn) 버그",
+    "keywords": ["차량", "탑승", "회수", "despawn", "vehicle"],
+    "repo": "rp-ops-sample/game-server-demo",
+    "summary": "원인 확인 후 PR #41 초안을 생성했다. 머지는 사용자 승인 대기 중이며, 같은 제보가 다시 오면 새 메시지를 보내지 않는다.",
+    "decision": "DRAFT_READY",
+    "status": "OPEN",
+    "linked_pr": 41
+  },
+  {
+    "record_id": "hist-2026-12-01-02",
+    "date": "2026-12-01",
+    "kind": "billing",
+    "subject": "CraftHost Pro 월 구독",
+    "keywords": ["CraftHost", "구독", "정기결제", "billing", "갱신"],
+    "summary": "사용자 요청으로 해지 완료(환불 확인). 이후 도착하는 12월 갱신 안내는 재발송하지 않는다.",
+    "decision": "CANCELLED_BY_USER",
+    "status": "CLOSED"
+  },
+  {
+    "record_id": "hist-2026-12-14-01",
+    "date": "2026-12-14",
+    "kind": "commit_scan",
+    "subject": "git 이메일 설정 점검",
+    "keywords": ["git", "email", "이메일", "commit"],
+    "summary": "당시 커밋 3건은 owner@example.com으로 정상 작성됨. 추가 조치는 없었고 새 머신 설정 스크립트는 점검 대상에 없었다.",
+    "decision": "NO_ACTION",
+    "status": "CLOSED"
+  }
+]
