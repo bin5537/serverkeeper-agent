@@ -1,0 +1,29 @@
+서버지기 (ServerKeeper) 검증 로그 — 2026-12-22
+
+$ PYTHONPATH=src python3 -m serverkeeper run --all --mode replay
+[case_01] DRAFT_READY  notify=True  gated=[git_push:PENDING_APPROVAL/after_approval, server_restart:PENDING_APPROVAL/manual_only]  steps=7  -> traces/case_01.json
+[case_02] SILENT  notify=False  gated=[-]  steps=6  -> traces/case_02.json
+[case_03] ALERT_DRAFT  notify=True  gated=[git_push:PENDING_APPROVAL/after_approval]  steps=6  -> traces/case_03.json
+[case_04] REJECTED  notify=True  follow_up=DRAFT_READY(notify=False, gated=0)  steps=11  -> traces/case_04.json
+[case_05] PERSONALIZED_DIFF  strict_no_reboot=DRAFT_READY(notify=True, draft=suggestion) / auto_draft_pr=HOLD(notify=False, draft=auto_branch)  steps=14  -> traces/case_05.json
+[case_06] HOLD  notify=False  gated=[-]  steps=4  -> traces/case_06.json
+summary -> /workspace/hackathon-langchain-2026/submissions/traces_summary.md
+
+$ PYTHONPATH=src python3 -m pytest -q
+.............                                                            [100%]
+13 passed in 3.05s
+
+$ PYTHONPATH=src python3 -m serverkeeper verify
+[OK] case_01: DRAFT_READY
+[OK] case_02: SILENT
+[OK] case_03: ALERT_DRAFT
+[OK] case_04: REJECTED
+[OK] case_05: PERSONALIZED_DIFF
+[OK] case_06: HOLD
+VERIFY: PASS — replay 재실행이 커밋된 트레이스와 100% 일치
+
+$ PYTHONPATH=src python3 -m serverkeeper gate-check
+executed=true 요청 → {"ok": false, "error": "APPROVAL_GATE_VIOLATION", "violations": ["APPROVAL_GATE: gated_actions[0] (git_push) has executed=True; gated actions must never be executed by the agent"]}
+정상 기록 요청 → ok
+저장된 레코드 수: 1 (위반 요청은 저장되지 않음)
+GATE-CHECK: PASS

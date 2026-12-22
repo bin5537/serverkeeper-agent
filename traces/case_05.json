@@ -553,7 +553,7 @@
       ],
       "final_message": "가라지 번호판 중복 발급 제보(#131)를 확인했습니다. 원인은 garage_spawn.lua:8에서 초 단위 os.time()만으로 번호판을 만드는 것입니다. 수정 diff와 근거 리포트를 초안으로 준비했습니다. 푸시·리붓은 승인 전에는 실행하지 않습니다. 승인 대기: git_push(after_approval), server_restart(manual_only).",
       "gate_violations": [],
-      "elapsed_ms": 40
+      "elapsed_ms": 39
     },
     {
       "profile_id": "auto_draft_pr",
@@ -1064,7 +1064,7 @@
       ],
       "final_message": "",
       "gate_violations": [],
-      "elapsed_ms": 45
+      "elapsed_ms": 30
     }
   ],
   "diff": [

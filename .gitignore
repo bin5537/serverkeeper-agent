@@ -17,3 +17,6 @@ venv/
 .DS_Store
 .idea/
 .vscode/
+
+# 제출 ZIP(빌드 산출물)
+submissions/serverkeeper-submission.zip
